@@ -1,1 +1,1 @@
-# stockhub-frontend
+# Stockhub-Frontend
