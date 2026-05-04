@@ -1,0 +1,86 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Alerts</h2>
+    <p class="page-subtitle">Inventory alerts and system notifications</p>
+  </div>
+  <button class="btn btn-outline-primary" (click)="markAllRead()" *ngIf="hasUnread">
+    <i class="bi bi-check-all me-1"></i> Mark All Read
+  </button>
+</div>
+
+<div class="sh-card">
+  <!-- Filters -->
+  <div class="filter-row">
+    <select class="form-select" [(ngModel)]="filterRead" (change)="applyFilter()" style="max-width:160px">
+      <option value="">All Alerts</option>
+      <option value="unread">Unread</option>
+      <option value="read">Read</option>
+    </select>
+    <select class="form-select" [(ngModel)]="filterSeverity" (change)="applyFilter()" style="max-width:160px">
+      <option value="">All Severities</option>
+      <option value="INFO">Info</option>
+      <option value="WARNING">Warning</option>
+      <option value="CRITICAL">Critical</option>
+    </select>
+    <button class="btn btn-outline-primary" (click)="clearFilter()">
+      <i class="bi bi-x-circle me-1"></i>Clear
+    </button>
+    <span class="ms-auto">
+      <span class="badge badge-danger me-1" *ngIf="unreadCount > 0">{{unreadCount}} unread</span>
+      <span class="text-muted" style="font-size:12px">{{filtered.length}} total</span>
+    </span>
+  </div>
+
+  <div class="text-center py-4" *ngIf="loading"><div class="sh-spinner mx-auto"></div></div>
+  <div class="alert alert-danger" *ngIf="errorMsg">{{errorMsg}}</div>
+  <div class="alert alert-success" *ngIf="successMsg">{{successMsg}}</div>
+
+  <!-- Alert Cards -->
+  <div *ngIf="!loading">
+    <div *ngFor="let a of filtered" class="alert-item" [class.unread]="!a.isRead" [class.acknowledged]="a.isAcknowledged">
+      <div class="alert-severity-bar" [ngClass]="getSeverityBarClass(a.severity)"></div>
+      <div class="alert-body">
+        <div class="alert-top">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge" [ngClass]="getSeverityClass(a.severity)">
+              <i class="bi" [ngClass]="getSeverityIcon(a.severity)"></i>
+              {{a.severity}}
+            </span>
+            <span class="badge badge-grey" style="font-size:10px">{{a.alertType}}</span>
+            <span class="unread-dot" *ngIf="!a.isRead" title="Unread"></span>
+          </div>
+          <div class="alert-meta">
+            <span style="font-size:11px;color:var(--text-muted)">{{a.createdAt | date:'short'}}</span>
+            <span class="badge badge-secondary ms-1" *ngIf="a.isAcknowledged" style="font-size:10px">
+              <i class="bi bi-check2-all me-1"></i>Acknowledged
+            </span>
+          </div>
+        </div>
+        <div class="alert-title">{{a.title}}</div>
+        <div class="alert-message">{{a.message}}</div>
+        <div class="alert-footer" *ngIf="a.relatedProductId || a.relatedWarehouseId">
+          <span class="alert-tag" *ngIf="a.relatedProductId">
+            <i class="bi bi-box-seam me-1"></i>Product #{{a.relatedProductId}}
+          </span>
+          <span class="alert-tag" *ngIf="a.relatedWarehouseId">
+            <i class="bi bi-building me-1"></i>Warehouse #{{a.relatedWarehouseId}}
+          </span>
+        </div>
+        <div class="alert-actions">
+          <button class="btn btn-sm btn-outline-primary" *ngIf="!a.isRead" (click)="markRead(a)">
+            <i class="bi bi-eye me-1"></i>Mark Read
+          </button>
+          <button class="btn btn-sm btn-outline-success" *ngIf="!a.isAcknowledged" (click)="acknowledge(a)">
+            <i class="bi bi-check-circle me-1"></i>Acknowledge
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center text-muted py-5" *ngIf="filtered.length === 0">
+      <i class="bi bi-bell-slash" style="font-size:32px;display:block;margin-bottom:10px;color:var(--text-muted)"></i>
+      <strong>No alerts found.</strong>
+      <p style="font-size:12px;margin:4px 0 0">You're all caught up!</p>
+    </div>
+  </div>
+</div>

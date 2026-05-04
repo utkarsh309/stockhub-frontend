@@ -1,0 +1,85 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">User Management</h2>
+    <p class="page-subtitle">Manage system users and role assignments</p>
+  </div>
+  <a routerLink="/admin/users/new" class="btn btn-primary">
+    <i class="bi bi-person-plus-fill me-1"></i> Create User
+  </a>
+</div>
+
+<div class="sh-card">
+  <div class="filter-row">
+    <input type="text" class="form-control" placeholder="Search by name or email..." [(ngModel)]="searchTerm" (input)="applyFilter()" style="max-width:260px">
+    <select class="form-select" [(ngModel)]="filterRole" (change)="applyFilter()" style="max-width:180px">
+      <option value="">All Roles</option>
+      <option value="ADMIN">Administrator</option>
+      <option value="MANAGER">Inv. Manager</option>
+      <option value="OFFICER">Purchase Officer</option>
+      <option value="STAFF">Warehouse Staff</option>
+    </select>
+    <button class="btn btn-outline-primary" (click)="clearFilter()"><i class="bi bi-x-circle me-1"></i>Clear</button>
+    <span class="ms-auto text-muted" style="font-size:12px">{{filtered.length}} users</span>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="errorMsg">{{errorMsg}}</div>
+  <div class="alert alert-success" *ngIf="successMsg">{{successMsg}}</div>
+  <div class="text-center py-4" *ngIf="loading"><div class="sh-spinner mx-auto"></div></div>
+
+  <div class="table-responsive" *ngIf="!loading">
+    <table class="sh-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Department</th>
+          <th>Status</th>
+          <th>Last Login</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let u of filtered">
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="user-avatar-sm">{{u.fullName.charAt(0).toUpperCase()}}</div>
+              <strong>{{u.fullName}}</strong>
+            </div>
+          </td>
+          <td style="font-size:12px">{{u.email}}</td>
+          <td>
+            <span class="badge" [ngClass]="getRoleClass(u.role)">{{getRoleLabel(u.role)}}</span>
+          </td>
+          <td>{{u.department || '—'}}</td>
+          <td>
+            <span class="badge" [class.badge-success]="u.isActive" [class.badge-grey]="!u.isActive">
+              <span class="status-dot" [class.active]="u.isActive" [class.inactive]="!u.isActive"></span>
+              {{u.isActive ? 'Active' : 'Inactive'}}
+            </span>
+          </td>
+          <td style="font-size:12px;color:var(--text-muted)">
+            {{u.lastLoginAt ? (u.lastLoginAt | date:'short') : 'Never'}}
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <a [routerLink]="['/admin/users/edit', u.userId]" class="btn btn-sm btn-outline-primary" title="Edit">
+                <i class="bi bi-pencil-fill"></i>
+              </a>
+              <button class="btn btn-sm" [class.btn-outline-danger]="u.isActive" [class.btn-outline-success]="!u.isActive"
+                (click)="toggleStatus(u)" title="Toggle Status">
+                <i class="bi" [class.bi-person-dash-fill]="u.isActive" [class.bi-person-check-fill]="!u.isActive"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="filtered.length === 0">
+          <td colspan="7" class="text-center text-muted py-4">
+            <i class="bi bi-people" style="font-size:24px;display:block;margin-bottom:8px"></i>
+            No users found.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

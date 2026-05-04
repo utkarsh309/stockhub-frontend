@@ -1,0 +1,83 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">{{isEdit ? 'Edit User' : 'Create User'}}</h2>
+    <p class="page-subtitle">{{isEdit ? 'Update user account details' : 'Create a new system user account'}}</p>
+  </div>
+  <a routerLink="/admin/users" class="btn btn-outline-primary">
+    <i class="bi bi-arrow-left me-1"></i> Back to Users
+  </a>
+</div>
+
+<div class="sh-card" style="max-width:680px">
+  <div class="alert alert-danger" *ngIf="errorMsg">{{errorMsg}}</div>
+  <div class="alert alert-success" *ngIf="successMsg">{{successMsg}}</div>
+  <div class="text-center py-4" *ngIf="loading"><div class="sh-spinner mx-auto"></div></div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!loading" novalidate>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Full Name *</label>
+        <input type="text" class="form-control" formControlName="fullName"
+          [class.is-invalid]="f['fullName'].invalid && f['fullName'].touched" placeholder="John Doe">
+        <div class="invalid-feedback">Full name is required.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Email Address *</label>
+        <input type="email" class="form-control" formControlName="email"
+          [class.is-invalid]="f['email'].invalid && f['email'].touched" placeholder="john@company.com">
+        <div class="invalid-feedback">Valid email is required.</div>
+      </div>
+      <div class="col-md-6" *ngIf="!isEdit">
+        <label class="form-label">Password *</label>
+        <div style="position:relative">
+          <input [type]="showPw ? 'text' : 'password'" class="form-control" formControlName="password"
+            [class.is-invalid]="f['password'].invalid && f['password'].touched" placeholder="Min 6 characters"
+            style="padding-right:38px">
+          <button type="button" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer"
+            (click)="showPw=!showPw">
+            <i class="bi" [class.bi-eye-fill]="!showPw" [class.bi-eye-slash-fill]="showPw"></i>
+          </button>
+        </div>
+        <div class="invalid-feedback d-block" *ngIf="f['password'].invalid && f['password'].touched">
+          Password must be at least 6 characters.
+        </div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Phone</label>
+        <input type="text" class="form-control" formControlName="phone" placeholder="+91 9876543210">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Department</label>
+        <input type="text" class="form-control" formControlName="department" placeholder="e.g. Operations">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Role *</label>
+        <select class="form-select" formControlName="role"
+          [class.is-invalid]="f['role'].invalid && f['role'].touched">
+          <option value="">Select role...</option>
+          <option value="STAFF">Warehouse Staff</option>
+          <option value="MANAGER">Inventory Manager</option>
+          <option value="OFFICER">Purchase Officer</option>
+          <option value="ADMIN">Administrator</option>
+        </select>
+        <div class="invalid-feedback">Please select a role.</div>
+      </div>
+
+      <!-- Role Info Box -->
+      <div class="col-12" *ngIf="form.value.role">
+        <div class="role-info-box">
+          <i class="bi bi-info-circle-fill me-2" style="color:var(--secondary)"></i>
+          <span>{{getRoleDescription(form.value.role)}}</span>
+        </div>
+      </div>
+
+      <div class="col-12 d-flex gap-2 mt-2">
+        <button type="submit" class="btn btn-primary" [disabled]="saving">
+          <i class="bi bi-check-lg me-1" *ngIf="!saving"></i>
+          {{saving ? 'Saving...' : (isEdit ? 'Update User' : 'Create User')}}
+        </button>
+        <a routerLink="/admin/users" class="btn btn-outline-primary">Cancel</a>
+      </div>
+    </div>
+  </form>
+</div>

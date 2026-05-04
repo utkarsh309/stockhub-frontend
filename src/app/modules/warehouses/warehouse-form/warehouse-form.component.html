@@ -1,0 +1,53 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">{{isEdit ? 'Edit Warehouse' : 'Add Warehouse'}}</h2>
+    <p class="page-subtitle">{{isEdit ? 'Update warehouse details' : 'Register a new warehouse location'}}</p>
+  </div>
+  <a routerLink="/warehouses" class="btn btn-outline-primary">
+    <i class="bi bi-arrow-left me-1"></i> Back
+  </a>
+</div>
+
+<div class="sh-card" style="max-width:700px">
+  <div class="alert alert-danger" *ngIf="errorMsg">{{errorMsg}}</div>
+  <div class="alert alert-success" *ngIf="successMsg">{{successMsg}}</div>
+  <div class="text-center py-4" *ngIf="loading"><div class="sh-spinner mx-auto"></div></div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!loading" novalidate>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Warehouse Name *</label>
+        <input type="text" class="form-control" formControlName="name"
+          [class.is-invalid]="f['name'].invalid && f['name'].touched" placeholder="e.g. Main Warehouse">
+        <div class="invalid-feedback">Name is required.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Location *</label>
+        <input type="text" class="form-control" formControlName="location"
+          [class.is-invalid]="f['location'].invalid && f['location'].touched" placeholder="City / Region">
+        <div class="invalid-feedback">Location is required.</div>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Address</label>
+        <textarea class="form-control" formControlName="address" rows="2" placeholder="Full address"></textarea>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Capacity *</label>
+        <input type="number" class="form-control" formControlName="capacity" min="1"
+          [class.is-invalid]="f['capacity'].invalid && f['capacity'].touched" placeholder="Total capacity">
+        <div class="invalid-feedback">Capacity is required.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Phone</label>
+        <input type="text" class="form-control" formControlName="phone" placeholder="+91 9876543210">
+      </div>
+      <div class="col-12 d-flex gap-2 mt-2">
+        <button type="submit" class="btn btn-primary" [disabled]="saving">
+          <i class="bi bi-check-lg me-1" *ngIf="!saving"></i>
+          {{saving ? 'Saving...' : (isEdit ? 'Update' : 'Create Warehouse')}}
+        </button>
+        <a routerLink="/warehouses" class="btn btn-outline-primary">Cancel</a>
+      </div>
+    </div>
+  </form>
+</div>

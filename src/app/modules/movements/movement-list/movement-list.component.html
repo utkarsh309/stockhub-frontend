@@ -1,0 +1,75 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Stock Movements</h2>
+    <p class="page-subtitle">Complete audit trail of all stock transactions</p>
+  </div>
+</div>
+
+<div class="sh-card">
+  <div class="filter-row">
+    <input type="number" class="form-control" placeholder="Filter by Product ID..." [(ngModel)]="filterProductId" style="max-width:180px">
+    <input type="number" class="form-control" placeholder="Filter by Warehouse ID..." [(ngModel)]="filterWarehouseId" style="max-width:190px">
+    <select class="form-select" [(ngModel)]="filterType" style="max-width:180px">
+      <option value="">All Movement Types</option>
+      <option value="STOCK_IN">Stock In (GRN)</option>
+      <option value="STOCK_OUT">Stock Out</option>
+      <option value="TRANSFER_IN">Transfer In</option>
+      <option value="TRANSFER_OUT">Transfer Out</option>
+      <option value="ADJUSTMENT">Adjustment</option>
+      <option value="WRITE_OFF">Write Off</option>
+      <option value="RETURN">Return</option>
+    </select>
+    <button class="btn btn-success" (click)="applyFilter()">
+      <i class="bi bi-funnel-fill me-1"></i>Filter
+    </button>
+    <button class="btn btn-outline-primary" (click)="clearFilter()">
+      <i class="bi bi-x-circle me-1"></i>Clear
+    </button>
+    <span class="ms-auto text-muted" style="font-size:12px">{{movements.length}} records</span>
+  </div>
+
+  <div class="text-center py-4" *ngIf="loading"><div class="sh-spinner mx-auto"></div></div>
+  <div class="alert alert-danger" *ngIf="errorMsg">{{errorMsg}}</div>
+
+  <div class="table-responsive" *ngIf="!loading">
+    <table class="sh-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Product ID</th>
+          <th>Warehouse ID</th>
+          <th>Type</th>
+          <th>Quantity</th>
+          <th>Balance After</th>
+          <th>Performed By</th>
+          <th>Date</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let m of movements">
+          <td class="font-mono" style="font-size:11px;color:var(--text-muted)">#{{m.movementId}}</td>
+          <td class="font-mono" style="color:var(--secondary)">{{m.productId}}</td>
+          <td class="font-mono">{{m.warehouseId}}</td>
+          <td><span class="badge" [ngClass]="getTypeClass(m.movementType)">{{m.movementType}}</span></td>
+          <td>
+            <span [style.color]="isInbound(m.movementType) ? '#43a047' : '#e53935'">
+              <i class="bi" [class.bi-arrow-up-circle-fill]="isInbound(m.movementType)" [class.bi-arrow-down-circle-fill]="!isInbound(m.movementType)"></i>
+              {{m.quantity}}
+            </span>
+          </td>
+          <td class="font-mono"><strong>{{m.balanceAfter ?? '—'}}</strong></td>
+          <td class="font-mono" style="font-size:12px">{{m.performedBy ?? '—'}}</td>
+          <td style="font-size:12px;color:var(--text-muted);white-space:nowrap">{{m.movementDate | date:'short'}}</td>
+          <td style="font-size:12px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" [title]="m.notes || ''">{{m.notes || '—'}}</td>
+        </tr>
+        <tr *ngIf="movements.length === 0">
+          <td colspan="9" class="text-center text-muted py-4">
+            <i class="bi bi-arrow-left-right" style="font-size:24px;display:block;margin-bottom:8px"></i>
+            No movement records found.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

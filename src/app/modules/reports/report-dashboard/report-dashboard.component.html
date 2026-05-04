@@ -1,0 +1,180 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Reports & Analytics</h2>
+    <p class="page-subtitle">Inventory valuation, movement trends and stock analysis</p>
+  </div>
+  <button class="btn btn-primary" *ngIf="isAdmin" (click)="takeSnapshot()" [disabled]="snapshotting">
+    <i class="bi bi-camera-fill me-1"></i>
+    {{snapshotting ? 'Taking Snapshot...' : 'Take Snapshot'}}
+  </button>
+</div>
+
+<div class="alert alert-success" *ngIf="successMsg">{{successMsg}}</div>
+<div class="alert alert-danger" *ngIf="errorMsg">{{errorMsg}}</div>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item">
+    <a class="nav-link" [class.active]="activeTab==='valuation'" (click)="setTab('valuation')">
+      <i class="bi bi-currency-rupee me-1"></i>Stock Valuation
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" [class.active]="activeTab==='top'" (click)="setTab('top')">
+      <i class="bi bi-graph-up-arrow me-1"></i>Top Moving
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" [class.active]="activeTab==='slow'" (click)="setTab('slow')">
+      <i class="bi bi-graph-down-arrow me-1"></i>Slow Moving
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" [class.active]="activeTab==='dead'" (click)="setTab('dead')">
+      <i class="bi bi-archive-fill me-1"></i>Dead Stock
+    </a>
+  </li>
+</ul>
+
+<!-- Valuation Tab -->
+<div *ngIf="activeTab==='valuation'">
+  <div class="row g-3 mb-3">
+    <div class="col-md-4">
+      <div class="sh-card">
+        <div class="filter-row" style="margin-bottom:0">
+          <label class="form-label" style="margin:0;white-space:nowrap">Valuation Date</label>
+          <input type="date" class="form-control" [(ngModel)]="valuationDate" style="max-width:180px">
+          <button class="btn btn-success" (click)="loadValuation()">
+            <i class="bi bi-search"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-8">
+      <div class="kpi-card">
+        <div class="kpi-icon primary"><i class="bi bi-currency-rupee"></i></div>
+        <div>
+          <div class="kpi-value" *ngIf="!loadingVal">₹{{totalValue | number:'1.2-2'}}</div>
+          <div class="sh-spinner" *ngIf="loadingVal" style="width:24px;height:24px;border-width:2px"></div>
+          <div class="kpi-label">Total Inventory Value</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sh-card">
+    <div class="sh-card-header">
+      <h3 class="sh-card-title">Valuation by Warehouse</h3>
+    </div>
+    <div class="text-center py-4" *ngIf="loadingVal"><div class="sh-spinner mx-auto"></div></div>
+    <div class="table-responsive" *ngIf="!loadingVal">
+      <table class="sh-table">
+        <thead>
+          <tr>
+            <th>Warehouse ID</th>
+            <th>Warehouse Name</th>
+            <th>Stock Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of valuationRows">
+            <td class="font-mono" style="color:var(--secondary)">{{row.warehouseId}}</td>
+            <td>{{row.warehouseName || '—'}}</td>
+            <td><strong>₹{{(row.stockValue || 0) | number:'1.2-2'}}</strong></td>
+          </tr>
+          <tr *ngIf="valuationRows.length === 0">
+            <td colspan="3" class="text-center text-muted py-3">No valuation data available. Take a snapshot first.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Top Moving Tab -->
+<div *ngIf="activeTab==='top'">
+  <div class="sh-card">
+    <div class="sh-card-header">
+      <h3 class="sh-card-title"><i class="bi bi-graph-up-arrow me-2" style="color:#388e3c"></i>Top Moving Products</h3>
+    </div>
+    <div class="text-center py-4" *ngIf="loadingTop"><div class="sh-spinner mx-auto"></div></div>
+    <div class="table-responsive" *ngIf="!loadingTop">
+      <table class="sh-table">
+        <thead><tr><th>Rank</th><th>Product ID</th><th>Product Name</th><th>SKU</th><th>Total Units Moved</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let p of topMoving; let i = index">
+            <td>
+              <span class="rank-badge" [class.gold]="i===0" [class.silver]="i===1" [class.bronze]="i===2">{{i+1}}</span>
+            </td>
+            <td class="font-mono" style="color:var(--secondary)">{{p.productId}}</td>
+            <td>{{p.productName || '—'}}</td>
+            <td class="font-mono" style="font-size:12px">{{p.sku || '—'}}</td>
+            <td><strong style="color:#388e3c">{{p.totalMoved | number}}</strong></td>
+          </tr>
+          <tr *ngIf="topMoving.length === 0">
+            <td colspan="5" class="text-center text-muted py-3">No data available.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Slow Moving Tab -->
+<div *ngIf="activeTab==='slow'">
+  <div class="sh-card">
+    <div class="sh-card-header">
+      <h3 class="sh-card-title"><i class="bi bi-graph-down-arrow me-2" style="color:#fb8c00"></i>Slow Moving Products</h3>
+    </div>
+    <div class="text-center py-4" *ngIf="loadingSlow"><div class="sh-spinner mx-auto"></div></div>
+    <div class="table-responsive" *ngIf="!loadingSlow">
+      <table class="sh-table">
+        <thead><tr><th>Product ID</th><th>Product Name</th><th>SKU</th><th>Last Movement</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let p of slowMoving">
+            <td class="font-mono" style="color:var(--secondary)">{{p.productId}}</td>
+            <td>{{p.productName || '—'}}</td>
+            <td class="font-mono" style="font-size:12px">{{p.sku || '—'}}</td>
+            <td style="color:#fb8c00">{{p.lastMovement ? (p.lastMovement | date:'mediumDate') : 'No movement'}}</td>
+          </tr>
+          <tr *ngIf="slowMoving.length === 0">
+            <td colspan="4" class="text-center text-muted py-3">No slow-moving products detected.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Dead Stock Tab -->
+<div *ngIf="activeTab==='dead'">
+  <div class="sh-card">
+    <div class="sh-card-header">
+      <h3 class="sh-card-title"><i class="bi bi-archive-fill me-2" style="color:#e53935"></i>Dead Stock (90+ days no movement)</h3>
+    </div>
+    <div class="text-center py-4" *ngIf="loadingDead"><div class="sh-spinner mx-auto"></div></div>
+    <div class="table-responsive" *ngIf="!loadingDead">
+      <table class="sh-table">
+        <thead><tr><th>Product ID</th><th>Product Name</th><th>SKU</th><th>Quantity</th><th>Days Since Movement</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let p of deadStock">
+            <td class="font-mono" style="color:var(--secondary)">{{p.productId}}</td>
+            <td>{{p.productName || '—'}}</td>
+            <td class="font-mono" style="font-size:12px">{{p.sku || '—'}}</td>
+            <td>{{p.quantity ?? '—'}}</td>
+            <td>
+              <span class="badge badge-danger" *ngIf="p.daysSinceMovement">{{p.daysSinceMovement}} days</span>
+              <span *ngIf="!p.daysSinceMovement">—</span>
+            </td>
+          </tr>
+          <tr *ngIf="deadStock.length === 0">
+            <td colspan="5" class="text-center text-muted py-3">
+              <i class="bi bi-check-circle" style="font-size:22px;color:#43a047;display:block;margin-bottom:6px"></i>
+              No dead stock detected.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

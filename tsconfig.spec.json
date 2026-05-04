@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/spec",
+    "types": ["jest"],
+    "esModuleInterop": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true
+  },
+  "include": [
+    "src/__tests__/auth.service.spec.ts",
+    "src/__tests__/auth.guard.spec.ts",
+    "src/__tests__/jwt.interceptor.spec.ts",
+    "src/__tests__/product.service.spec.ts",
+    "src/__tests__/stock.service.spec.ts",
+    "src/__tests__/alert.service.spec.ts",
+    "src/__tests__/supplier.service.spec.ts",
+    "src/__tests__/role.pipe.spec.ts",
+    "src/__tests__/warehouse.service.spec.ts",
+    "src/__tests__/purchase.service.spec.ts",
+    "setup-jest.ts"
+  ]
+}

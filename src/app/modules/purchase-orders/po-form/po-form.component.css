@@ -1,0 +1,19 @@
+.summary-card { height: fit-content; }
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.summary-row:last-of-type { border-bottom: none; }
+.total-row { padding-top: 12px; font-size: 14px; font-weight: 600; color: var(--text-primary); }
+
+.add-item-form {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  border: 1px dashed var(--border);
+}

@@ -1,0 +1,125 @@
+<div class="ops-grid">
+  <!-- Add Stock -->
+  <div class="sh-card">
+    <div class="sh-card-header">
+      <h3 class="sh-card-title"><i class="bi bi-plus-circle-fill me-2" style="color:#388e3c"></i>Add Stock</h3>
+    </div>
+    <form [formGroup]="addForm" (ngSubmit)="addStock()" novalidate>
+      <div class="mb-2">
+        <label class="form-label">Warehouse ID</label>
+        <input type="number" class="form-control" formControlName="warehouseId" placeholder="Warehouse ID">
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Product ID</label>
+        <input type="number" class="form-control" formControlName="productId" placeholder="Product ID">
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Quantity</label>
+        <input type="number" class="form-control" formControlName="quantity" min="1" placeholder="Qty to add">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Notes</label>
+        <input type="text" class="form-control" formControlName="notes" placeholder="Optional notes">
+      </div>
+      <button type="submit" class="btn btn-success w-100" [disabled]="addForm.invalid || savingAdd">
+        <i class="bi bi-plus-lg me-1"></i>{{savingAdd ? 'Processing...' : 'Add Stock'}}
+      </button>
+      <div class="alert alert-success mt-2" *ngIf="addMsg" style="padding:6px 10px;font-size:12px">{{addMsg}}</div>
+      <div class="alert alert-danger mt-2" *ngIf="addErr" style="padding:6px 10px;font-size:12px">{{addErr}}</div>
+    </form>
+  </div>
+
+  <!-- Deduct Stock -->
+  <div class="sh-card">
+    <div class="sh-card-header">
+      <h3 class="sh-card-title"><i class="bi bi-dash-circle-fill me-2" style="color:#e53935"></i>Deduct Stock</h3>
+    </div>
+    <form [formGroup]="deductForm" (ngSubmit)="deductStock()" novalidate>
+      <div class="mb-2">
+        <label class="form-label">Warehouse ID</label>
+        <input type="number" class="form-control" formControlName="warehouseId" placeholder="Warehouse ID">
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Product ID</label>
+        <input type="number" class="form-control" formControlName="productId" placeholder="Product ID">
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Quantity</label>
+        <input type="number" class="form-control" formControlName="quantity" min="1" placeholder="Qty to deduct">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Notes</label>
+        <input type="text" class="form-control" formControlName="notes" placeholder="Optional notes">
+      </div>
+      <button type="submit" class="btn btn-danger w-100" [disabled]="deductForm.invalid || savingDeduct">
+        <i class="bi bi-dash-lg me-1"></i>{{savingDeduct ? 'Processing...' : 'Deduct Stock'}}
+      </button>
+      <div class="alert alert-success mt-2" *ngIf="deductMsg" style="padding:6px 10px;font-size:12px">{{deductMsg}}</div>
+      <div class="alert alert-danger mt-2" *ngIf="deductErr" style="padding:6px 10px;font-size:12px">{{deductErr}}</div>
+    </form>
+  </div>
+
+  <!-- Transfer Stock -->
+  <div class="sh-card">
+    <div class="sh-card-header">
+      <h3 class="sh-card-title"><i class="bi bi-arrow-left-right me-2" style="color:var(--primary)"></i>Transfer Stock</h3>
+    </div>
+    <form [formGroup]="transferForm" (ngSubmit)="transferStock()" novalidate>
+      <div class="mb-2">
+        <label class="form-label">From Warehouse ID</label>
+        <input type="number" class="form-control" formControlName="sourceWarehouseId" placeholder="Source warehouse">
+      </div>
+      <div class="mb-2">
+        <label class="form-label">To Warehouse ID</label>
+        <input type="number" class="form-control" formControlName="destinationWarehouseId" placeholder="Destination warehouse">
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Product ID</label>
+        <input type="number" class="form-control" formControlName="productId" placeholder="Product ID">
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Quantity</label>
+        <input type="number" class="form-control" formControlName="quantity" min="1" placeholder="Qty to transfer">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Notes</label>
+        <input type="text" class="form-control" formControlName="notes" placeholder="Optional notes">
+      </div>
+      <button type="submit" class="btn btn-primary w-100" [disabled]="transferForm.invalid || savingTransfer">
+        <i class="bi bi-arrow-left-right me-1"></i>{{savingTransfer ? 'Processing...' : 'Transfer'}}
+      </button>
+      <div class="alert alert-success mt-2" *ngIf="transferMsg" style="padding:6px 10px;font-size:12px">{{transferMsg}}</div>
+      <div class="alert alert-danger mt-2" *ngIf="transferErr" style="padding:6px 10px;font-size:12px">{{transferErr}}</div>
+    </form>
+  </div>
+
+  <!-- Write Off -->
+  <div class="sh-card">
+    <div class="sh-card-header">
+      <h3 class="sh-card-title"><i class="bi bi-trash3-fill me-2" style="color:#fb8c00"></i>Write Off</h3>
+    </div>
+    <form [formGroup]="writeOffForm" (ngSubmit)="writeOff()" novalidate>
+      <div class="mb-2">
+        <label class="form-label">Warehouse ID</label>
+        <input type="number" class="form-control" formControlName="warehouseId" placeholder="Warehouse ID">
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Product ID</label>
+        <input type="number" class="form-control" formControlName="productId" placeholder="Product ID">
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Quantity</label>
+        <input type="number" class="form-control" formControlName="quantity" min="1" placeholder="Qty to write off">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Reason *</label>
+        <input type="text" class="form-control" formControlName="notes" placeholder="e.g. Damaged, Expired">
+      </div>
+      <button type="submit" class="btn btn-warning w-100" [disabled]="writeOffForm.invalid || savingWriteOff">
+        <i class="bi bi-trash3 me-1"></i>{{savingWriteOff ? 'Processing...' : 'Write Off'}}
+      </button>
+      <div class="alert alert-success mt-2" *ngIf="writeOffMsg" style="padding:6px 10px;font-size:12px">{{writeOffMsg}}</div>
+      <div class="alert alert-danger mt-2" *ngIf="writeOffErr" style="padding:6px 10px;font-size:12px">{{writeOffErr}}</div>
+    </form>
+  </div>
+</div>

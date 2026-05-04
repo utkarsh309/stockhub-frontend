@@ -1,0 +1,118 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Stock Management</h2>
+    <p class="page-subtitle">Monitor and manage stock levels across warehouses</p>
+  </div>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item">
+    <a class="nav-link" [class.active]="activeTab==='stock'" (click)="activeTab='stock'">
+      <i class="bi bi-clipboard2-data-fill me-1"></i> Stock Levels
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" [class.active]="activeTab==='low'" (click)="activeTab='low'; loadLowStock()">
+      <i class="bi bi-exclamation-triangle-fill me-1"></i> Low Stock
+      <span class="badge badge-danger ms-1" *ngIf="lowStockItems.length > 0">{{lowStockItems.length}}</span>
+    </a>
+  </li>
+  <li class="nav-item" *ngIf="canOperate">
+    <a class="nav-link" [class.active]="activeTab==='ops'" (click)="activeTab='ops'">
+      <i class="bi bi-tools me-1"></i> Stock Operations
+    </a>
+  </li>
+</ul>
+
+<!-- Stock Levels Tab -->
+<div *ngIf="activeTab==='stock'">
+  <div class="sh-card">
+    <div class="filter-row">
+      <select class="form-select" [(ngModel)]="selectedWarehouseId" (change)="loadStock()" style="max-width:220px">
+        <option value="">Select warehouse...</option>
+        <option *ngFor="let w of warehouses" [value]="w.warehouseId">{{w.name}}</option>
+      </select>
+      <span class="ms-auto text-muted" style="font-size:12px" *ngIf="stockLevels.length">{{stockLevels.length}} records</span>
+    </div>
+    <div class="text-center py-4" *ngIf="loading"><div class="sh-spinner mx-auto"></div></div>
+    <div class="alert alert-info" *ngIf="!loading && !selectedWarehouseId" style="font-size:13px">
+      <i class="bi bi-info-circle me-2"></i>Select a warehouse to view its stock levels.
+    </div>
+    <div class="table-responsive" *ngIf="!loading && selectedWarehouseId">
+      <table class="sh-table">
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Product Name</th>
+            <th>Warehouse ID</th>
+            <th>Total Qty</th>
+            <th>Reserved</th>
+            <th>Available</th>
+            <th>Last Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let s of stockLevels">
+            <td class="font-mono" style="color:var(--secondary)">{{productMap[s.productId]?.sku || s.productId}}</td>
+            <td>{{productMap[s.productId]?.name || '—'}}</td>
+            <td class="font-mono">{{s.warehouseId}}</td>
+            <td><strong>{{s.quantity}}</strong></td>
+            <td style="color:#fb8c00">{{s.reservedQuantity}}</td>
+            <td>
+              <span [style.color]="s.availableQuantity <= 0 ? '#e53935' : '#388e3c'">
+                <strong>{{s.availableQuantity}}</strong>
+              </span>
+            </td>
+            <td style="font-size:12px;color:var(--text-muted)">{{s.lastUpdated | date:'short'}}</td>
+          </tr>
+          <tr *ngIf="stockLevels.length === 0">
+            <td colspan="7" class="text-center text-muted py-4">No stock records for this warehouse.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Low Stock Tab -->
+<div *ngIf="activeTab==='low'">
+  <div class="sh-card">
+    <div class="text-center py-4" *ngIf="loadingLow"><div class="sh-spinner mx-auto"></div></div>
+    <div class="table-responsive" *ngIf="!loadingLow">
+      <table class="sh-table">
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Product Name</th>
+            <th>Warehouse ID</th>
+            <th>Total Qty</th>
+            <th>Available</th>
+            <th>Alert</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let s of lowStockItems">
+            <td class="font-mono" style="color:var(--secondary)">{{productMap[s.productId]?.sku || s.productId}}</td>
+            <td>{{productMap[s.productId]?.name || '—'}}</td>
+            <td class="font-mono">{{s.warehouseId}}</td>
+            <td>{{s.quantity}}</td>
+            <td style="color:#e53935"><strong>{{s.availableQuantity}}</strong></td>
+            <td><span class="badge badge-danger">Low Stock</span></td>
+          </tr>
+          <tr *ngIf="lowStockItems.length === 0">
+            <td colspan="6" class="text-center text-muted py-4">
+              <i class="bi bi-check-circle" style="font-size:24px;color:#43a047;display:block;margin-bottom:8px"></i>
+              All stock levels are healthy!
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Operations Tab -->
+<div *ngIf="activeTab==='ops' && canOperate">
+  <app-stock-operations></app-stock-operations>
+</div>

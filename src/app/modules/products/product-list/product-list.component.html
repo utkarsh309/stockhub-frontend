@@ -1,0 +1,89 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Products</h2>
+    <p class="page-subtitle">Manage your product catalogue</p>
+  </div>
+  <a routerLink="/products/new" class="btn btn-primary" *ngIf="canEdit">
+    <i class="bi bi-plus-lg me-1"></i> Add Product
+  </a>
+</div>
+
+<div class="sh-card">
+  <!-- Filters -->
+  <div class="filter-row">
+    <input type="text" class="form-control" placeholder="Search by name..." [(ngModel)]="searchTerm" (input)="onSearch()" style="max-width:240px">
+    <select class="form-select" [(ngModel)]="selectedCategory" (change)="onFilter()" style="max-width:180px">
+      <option value="">All Categories</option>
+      <option *ngFor="let cat of categories" [value]="cat">{{cat}}</option>
+    </select>
+    <button class="btn btn-outline-primary" (click)="clearFilters()">
+      <i class="bi bi-x-circle me-1"></i>Clear
+    </button>
+    <span class="ms-auto text-muted" style="font-size:12px">{{filteredProducts.length}} products</span>
+  </div>
+
+  <!-- Loading -->
+  <div class="text-center py-4" *ngIf="loading">
+    <div class="sh-spinner mx-auto"></div>
+  </div>
+
+  <!-- Error -->
+  <div class="alert alert-danger" *ngIf="errorMsg">{{errorMsg}}</div>
+
+  <!-- Table -->
+  <div class="table-responsive" *ngIf="!loading">
+    <table class="sh-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>SKU</th>
+          <th>Name</th>
+          <th>Category</th>
+          <th>Brand</th>
+          <th>Cost Price</th>
+          <th>Sell Price</th>
+          <th>Reorder Lvl</th>
+          <th>Max Stock</th>
+          <th>Status</th>
+          <th *ngIf="canEdit">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of filteredProducts">
+          <td class="font-mono" style="font-size:12px;color:var(--text-muted)">{{p.productId}}</td>
+          <td><span class="font-mono" style="font-size:12px;color:var(--secondary)">{{p.sku}}</span></td>
+          <td><strong>{{p.name}}</strong></td>
+          <td>{{p.category}}</td>
+          <td>{{p.brand || '—'}}</td>
+          <td>₹{{p.costPrice | number:'1.2-2'}}</td>
+          <td>₹{{p.sellingPrice | number:'1.2-2'}}</td>
+          <td>{{p.reorderLevel}}</td>
+          <td>{{p.maxStockLevel}}</td>
+          <td>
+            <span class="badge" [class.badge-success]="p.isActive" [class.badge-grey]="!p.isActive">
+              <span class="status-dot" [class.active]="p.isActive" [class.inactive]="!p.isActive"></span>
+              {{p.isActive ? 'Active' : 'Inactive'}}
+            </span>
+          </td>
+          <td *ngIf="canEdit">
+            <div class="d-flex gap-1">
+              <a [routerLink]="['/products/edit', p.productId]" class="btn btn-sm btn-outline-primary" title="Edit">
+                <i class="bi bi-pencil-fill"></i>
+              </a>
+              <button class="btn btn-sm" [class.btn-outline-danger]="p.isActive" [class.btn-outline-success]="!p.isActive"
+                (click)="toggleStatus(p)" title="Toggle Status">
+                <i class="bi" [class.bi-toggle-on]="p.isActive" [class.bi-toggle-off]="!p.isActive"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="filteredProducts.length === 0">
+          <td [attr.colspan]="canEdit ? 11 : 10" class="text-center text-muted py-4">
+            <i class="bi bi-inbox" style="font-size:24px;display:block;margin-bottom:8px"></i>
+            No products found.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

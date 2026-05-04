@@ -1,0 +1,67 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">{{isEdit ? 'Edit Supplier' : 'Add Supplier'}}</h2>
+    <p class="page-subtitle">{{isEdit ? 'Update supplier details' : 'Register a new supplier'}}</p>
+  </div>
+  <a routerLink="/suppliers" class="btn btn-outline-primary"><i class="bi bi-arrow-left me-1"></i> Back</a>
+</div>
+
+<div class="sh-card" style="max-width:800px">
+  <div class="alert alert-danger" *ngIf="errorMsg">{{errorMsg}}</div>
+  <div class="alert alert-success" *ngIf="successMsg">{{successMsg}}</div>
+  <div class="text-center py-4" *ngIf="loading"><div class="sh-spinner mx-auto"></div></div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!loading" novalidate>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Supplier Name *</label>
+        <input type="text" class="form-control" formControlName="name"
+          [class.is-invalid]="f['name'].invalid && f['name'].touched" placeholder="Company name">
+        <div class="invalid-feedback">Name is required.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Contact Person</label>
+        <input type="text" class="form-control" formControlName="contactPerson" placeholder="Primary contact name">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control" formControlName="email" placeholder="supplier@company.com">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Phone</label>
+        <input type="text" class="form-control" formControlName="phone" placeholder="+91 9876543210">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">City</label>
+        <input type="text" class="form-control" formControlName="city" placeholder="City">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Country</label>
+        <input type="text" class="form-control" formControlName="country" placeholder="Country">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Payment Terms</label>
+        <select class="form-select" formControlName="paymentTerms">
+          <option value="">Select terms</option>
+          <option value="NET-15">NET-15</option>
+          <option value="NET-30">NET-30</option>
+          <option value="NET-45">NET-45</option>
+          <option value="NET-60">NET-60</option>
+          <option value="ADVANCE">Advance Payment</option>
+          <option value="COD">Cash on Delivery</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Lead Time (Days)</label>
+        <input type="number" class="form-control" formControlName="leadTimeDays" min="0" placeholder="e.g. 7">
+      </div>
+      <div class="col-12 d-flex gap-2 mt-2">
+        <button type="submit" class="btn btn-primary" [disabled]="saving">
+          <i class="bi bi-check-lg me-1" *ngIf="!saving"></i>
+          {{saving ? 'Saving...' : (isEdit ? 'Update Supplier' : 'Create Supplier')}}
+        </button>
+        <a routerLink="/suppliers" class="btn btn-outline-primary">Cancel</a>
+      </div>
+    </div>
+  </form>
+</div>

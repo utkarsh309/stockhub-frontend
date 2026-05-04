@@ -1,0 +1,106 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Suppliers</h2>
+    <p class="page-subtitle">Manage supplier profiles and performance</p>
+  </div>
+  <a routerLink="/suppliers/new" class="btn btn-primary">
+    <i class="bi bi-plus-lg me-1"></i> Add Supplier
+  </a>
+</div>
+
+<div class="sh-card">
+  <div class="filter-row">
+    <input type="text" class="form-control" placeholder="Search by name..." [(ngModel)]="searchTerm" (input)="onSearch()" style="max-width:220px">
+    <button class="btn btn-outline-primary" (click)="clearFilters()"><i class="bi bi-x-circle me-1"></i>Clear</button>
+    <span class="ms-auto text-muted" style="font-size:12px">{{filtered.length}} suppliers</span>
+  </div>
+
+  <div class="text-center py-4" *ngIf="loading"><div class="sh-spinner mx-auto"></div></div>
+  <div class="alert alert-danger" *ngIf="errorMsg">{{errorMsg}}</div>
+  <div class="alert alert-success" *ngIf="successMsg">{{successMsg}}</div>
+
+  <!-- Rate Modal -->
+  <div class="rate-modal-backdrop" *ngIf="ratingSupplier" (click)="closeRating()">
+    <div class="rate-modal" (click)="$event.stopPropagation()">
+      <h5>Rate Supplier: {{ratingSupplier.name}}</h5>
+      <div class="star-select mb-3">
+        <button *ngFor="let s of [1,2,3,4,5]" class="star-btn" [class.active]="selectedRating >= s"
+          (click)="selectedRating = s" type="button">
+          <i class="bi bi-star-fill"></i>
+        </button>
+      </div>
+      <div class="d-flex gap-2 justify-content-end">
+        <button class="btn btn-outline-primary btn-sm" (click)="closeRating()">Cancel</button>
+        <button class="btn btn-success btn-sm" (click)="submitRating()" [disabled]="selectedRating===0">Submit Rating</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-responsive" *ngIf="!loading">
+    <table class="sh-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Contact</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>City</th>
+          <!-- <th>Country</th> -->
+          <th>Payment Terms</th>
+          <th>Lead Days</th>
+          <th>Rating</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let s of filtered">
+          <td><strong>{{s.name}}</strong></td>
+          <td>{{s.contactPerson || '—'}}</td>
+          <td>{{s.email || '—'}}</td>
+          <td>{{s.phone || '—'}}</td>
+          <td>{{s.city || '—'}}</td>
+          <!-- <td>{{s.country || '—'}}</td> -->
+          <td>{{s.paymentTerms || '—'}}</td>
+          <td>{{s.leadTimeDays ?? '—'}}</td>
+          <td>
+            <span class="star-rating" style="font-size:12px">
+              <ng-container *ngFor="let i of [1,2,3,4,5]">
+                <i class="bi" [class.bi-star-fill]="i <= (s.rating||0)" [class.bi-star]="i > (s.rating||0)"></i>
+              </ng-container>
+            </span>
+            <span style="font-size:11px;color:var(--text-muted)"> ({{s.ratingCount || 0}})</span>
+          </td>
+          <td>
+            <span class="badge" [class.badge-success]="s.isActive" [class.badge-grey]="!s.isActive">
+              <span class="status-dot" [class.active]="s.isActive" [class.inactive]="!s.isActive"></span>
+              {{s.isActive ? 'Active' : 'Inactive'}}
+            </span>
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <a [routerLink]="['/suppliers/edit', s.supplierId]" class="btn btn-sm btn-outline-primary" title="Edit">
+                <i class="bi bi-pencil-fill"></i>
+              </a>
+              <button class="btn btn-sm btn-outline-secondary" (click)="openRating(s)" title="Rate Supplier">
+                <i class="bi bi-star-fill"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-danger" (click)="deactivate(s)" *ngIf="s.isActive && isAdmin" title="Deactivate">
+                <i class="bi bi-slash-circle"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-success" (click)="activate(s)" *ngIf="!s.isActive && isAdmin" title="Activate">
+               <i class="bi bi-check-circle"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="filtered.length === 0">
+          <td colspan="11" class="text-center text-muted py-4">
+            <i class="bi bi-truck" style="font-size:24px;display:block;margin-bottom:8px"></i>
+            No suppliers found.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

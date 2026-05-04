@@ -1,0 +1,163 @@
+<div class="dashboard-wrap">
+  <!-- Welcome Banner -->
+  <div class="welcome-banner">
+    <div>
+      <h2 class="welcome-title">Good {{timeOfDay}}, {{userName}} 👋</h2>
+      <p class="welcome-sub">Here's what's happening with your inventory today.</p>
+    </div>
+    <div class="welcome-date">{{today | date:'EEEE, MMMM d, y'}}</div>
+  </div>
+
+  <!-- Loading -->
+  <div class="text-center py-5" *ngIf="loading">
+    <div class="sh-spinner mx-auto"></div>
+    <p class="mt-2 text-muted" style="font-size:13px">Loading dashboard...</p>
+  </div>
+
+  <!-- KPI Cards: ADMIN / MANAGER -->
+  <div class="kpi-grid" *ngIf="!loading && hasRole('ADMIN','MANAGER')">
+    <div class="kpi-card">
+      <div class="kpi-icon primary"><i class="bi bi-box-seam-fill"></i></div>
+      <div>
+        <div class="kpi-value">{{stats.totalProducts}}</div>
+        <div class="kpi-label">Total Products</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon secondary"><i class="bi bi-building-fill"></i></div>
+      <div>
+        <div class="kpi-value">{{stats.totalWarehouses}}</div>
+        <div class="kpi-label">Warehouses</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon danger"><i class="bi bi-exclamation-triangle-fill"></i></div>
+      <div>
+        <div class="kpi-value" style="color:#e53935">{{stats.lowStockItems}}</div>
+        <div class="kpi-label">Low Stock Items</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon warning"><i class="bi bi-cart-check-fill"></i></div>
+      <div>
+        <div class="kpi-value" style="color:#fb8c00">{{stats.pendingPOs}}</div>
+        <div class="kpi-label">Pending POs</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon info"><i class="bi bi-bell-fill"></i></div>
+      <div>
+        <div class="kpi-value" style="color:#1976d2">{{stats.unreadAlerts}}</div>
+        <div class="kpi-label">Unread Alerts</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI Cards: OFFICER -->
+  <div class="kpi-grid" *ngIf="!loading && hasRole('OFFICER')">
+    <div class="kpi-card">
+      <div class="kpi-icon primary"><i class="bi bi-cart-check-fill"></i></div>
+      <div>
+        <div class="kpi-value">{{stats.myPOs}}</div>
+        <div class="kpi-label">My Purchase Orders</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon warning"><i class="bi bi-hourglass-split"></i></div>
+      <div>
+        <div class="kpi-value" style="color:#fb8c00">{{stats.pendingPOs}}</div>
+        <div class="kpi-label">Pending Approval</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon secondary"><i class="bi bi-truck-flatbed"></i></div>
+      <div>
+        <div class="kpi-value">{{stats.totalSuppliers}}</div>
+        <div class="kpi-label">Suppliers</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI Cards: STAFF -->
+  <div class="kpi-grid" *ngIf="!loading && hasRole('STAFF')">
+    <div class="kpi-card">
+      <div class="kpi-icon info"><i class="bi bi-bell-fill"></i></div>
+      <div>
+        <div class="kpi-value" style="color:#1976d2">{{stats.unreadAlerts}}</div>
+        <div class="kpi-label">Unread Alerts</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon danger"><i class="bi bi-exclamation-triangle-fill"></i></div>
+      <div>
+        <div class="kpi-value" style="color:#e53935">{{stats.lowStockItems}}</div>
+        <div class="kpi-label">Low Stock Items</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="sh-card mt-4" *ngIf="!loading">
+    <div class="sh-card-header">
+      <h3 class="sh-card-title"><i class="bi bi-lightning-charge-fill me-2" style="color:var(--secondary)"></i>Quick Actions</h3>
+    </div>
+    <div class="quick-actions">
+      <a routerLink="/products" class="qa-btn" *ngIf="hasRole('ADMIN','MANAGER','STAFF')">
+        <i class="bi bi-box-seam-fill"></i><span>View Products</span>
+      </a>
+      <a routerLink="/stock" class="qa-btn" *ngIf="hasRole('ADMIN','MANAGER','STAFF')">
+        <i class="bi bi-clipboard2-data-fill"></i><span>Stock Levels</span>
+      </a>
+      <a routerLink="/purchase-orders/new" class="qa-btn" *ngIf="hasRole('ADMIN','OFFICER')">
+        <i class="bi bi-plus-circle-fill"></i><span>New Purchase Order</span>
+      </a>
+      <a routerLink="/purchase-orders" class="qa-btn">
+        <i class="bi bi-cart-check-fill"></i><span>Purchase Orders</span>
+      </a>
+      <a routerLink="/alerts" class="qa-btn">
+        <i class="bi bi-bell-fill"></i><span>View Alerts</span>
+      </a>
+      <a routerLink="/movements" class="qa-btn" *ngIf="hasRole('ADMIN','MANAGER','STAFF')">
+        <i class="bi bi-arrow-left-right"></i><span>Movements</span>
+      </a>
+      <a routerLink="/reports" class="qa-btn" *ngIf="hasRole('ADMIN','MANAGER')">
+        <i class="bi bi-bar-chart-line-fill"></i><span>Reports</span>
+      </a>
+      <a routerLink="/admin/users" class="qa-btn" *ngIf="hasRole('ADMIN')">
+        <i class="bi bi-people-fill"></i><span>Manage Users</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Low Stock Alert Panel -->
+  <div class="sh-card mt-4" *ngIf="!loading && hasRole('ADMIN','MANAGER','STAFF') && lowStockItems.length > 0">
+    <div class="sh-card-header">
+      <h3 class="sh-card-title"><i class="bi bi-exclamation-triangle-fill me-2" style="color:#e53935"></i>Low Stock Alert</h3>
+      <a routerLink="/stock" class="btn btn-sm btn-outline-primary">View All Stock</a>
+    </div>
+    <div class="table-responsive">
+      <table class="sh-table">
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Product Name</th>
+            <th>Warehouse ID</th>
+            <th>Available Qty</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let s of lowStockItems.slice(0,5)">
+            <td><span class="font-mono" style="font-size:12px;color:var(--secondary)">
+              {{productMap[s.productId]?.sku || s.productId}}
+            </span></td>
+            <td>{{productMap[s.productId]?.name || '—'}}</td>
+            <td class="font-mono">{{s.warehouseId}}</td>
+            <td style="color:#e53935"><strong>{{s.availableQuantity}}</strong></td>
+            <td><span class="badge badge-danger">Low Stock</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

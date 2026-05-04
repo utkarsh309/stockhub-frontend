@@ -1,0 +1,95 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Purchase Orders</h2>
+    <p class="page-subtitle">Manage procurement and purchase order lifecycle</p>
+  </div>
+  <a routerLink="/purchase-orders/new" class="btn btn-primary" *ngIf="canCreate">
+    <i class="bi bi-plus-lg me-1"></i> Create PO
+  </a>
+</div>
+
+<div class="sh-card">
+  <!-- Filters -->
+  <div class="filter-row">
+    <select class="form-select" [(ngModel)]="selectedStatus" (change)="applyFilter()" style="max-width:180px">
+      <option value="">All Statuses</option>
+      <option value="DRAFT">Draft</option>
+      <option value="PENDING">Pending</option>
+      <option value="APPROVED">Approved</option>
+      <option value="RECEIVED">Received</option>
+      <option value="CANCELLED">Cancelled</option>
+    </select>
+    <button class="btn btn-outline-primary" (click)="clearFilter()"><i class="bi bi-x-circle me-1"></i>Clear</button>
+    <span class="ms-auto text-muted" style="font-size:12px">{{filtered.length}} orders</span>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="errorMsg">{{errorMsg}}</div>
+  <div class="alert alert-success" *ngIf="successMsg">{{successMsg}}</div>
+  <div class="text-center py-4" *ngIf="loading"><div class="sh-spinner mx-auto"></div></div>
+
+  <div class="table-responsive" *ngIf="!loading">
+    <table class="sh-table">
+      <thead>
+        <tr>
+          <th>PO ID</th>
+          <th>Supplier ID</th>
+          <th>Warehouse ID</th>
+          <th>Status</th>
+          <th>Total Amount</th>
+          <th>Expected Date</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let po of filtered">
+          <td><span class="font-mono" style="color:var(--secondary);font-size:12px">#{{po.poId}}</span></td>
+          <td class="font-mono" style="font-size:12px">{{po.supplierId}}</td>
+          <td class="font-mono" style="font-size:12px">{{po.warehouseId}}</td>
+          <td><span class="badge" [ngClass]="getStatusClass(po.status)">{{po.status}}</span></td>
+          <td><strong>₹{{po.totalAmount | number:'1.2-2'}}</strong></td>
+          <td style="font-size:12px">{{po.expectedDate | date:'mediumDate'}}</td>
+          <td style="font-size:12px;color:var(--text-muted)">{{po.createdAt | date:'short'}}</td>
+          <td>
+            <div class="d-flex gap-1 flex-wrap">
+              <!-- View Detail -->
+              <a [routerLink]="['/purchase-orders', po.poId]" class="btn btn-sm btn-outline-primary" title="View">
+                <i class="bi bi-eye-fill"></i>
+              </a>
+              <!-- Submit: OFFICER/ADMIN when DRAFT -->
+              <button class="btn btn-sm btn-outline-secondary" *ngIf="canCreate && po.status === 'DRAFT'"
+                (click)="submit(po)" title="Submit for Approval">
+                <i class="bi bi-send-fill"></i>
+              </button>
+              <!-- Approve/Reject: MANAGER/ADMIN when PENDING -->
+              <button class="btn btn-sm btn-outline-success" *ngIf="canApprove && po.status === 'PENDING'"
+                (click)="approve(po)" title="Approve">
+                <i class="bi bi-check-lg"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-danger" *ngIf="canApprove && po.status === 'PENDING'"
+                (click)="reject(po)" title="Reject">
+                <i class="bi bi-x-lg"></i>
+              </button>
+              <!-- Receive: STAFF/MANAGER when APPROVED -->
+              <button class="btn btn-sm btn-success" *ngIf="canReceive && po.status === 'APPROVED'"
+                (click)="receiveGoods(po)" title="Receive Goods">
+                <i class="bi bi-box-arrow-in-down"></i>
+              </button>
+              <!-- Cancel: OFFICER/ADMIN when not RECEIVED -->
+              <button class="btn btn-sm btn-outline-danger" *ngIf="canCreate && po.status !== 'RECEIVED' && po.status !== 'CANCELLED'"
+                (click)="cancel(po)" title="Cancel">
+                <i class="bi bi-slash-circle"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="filtered.length === 0">
+          <td colspan="8" class="text-center text-muted py-4">
+            <i class="bi bi-cart-x" style="font-size:24px;display:block;margin-bottom:8px"></i>
+            No purchase orders found.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

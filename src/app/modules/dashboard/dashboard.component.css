@@ -1,0 +1,49 @@
+.dashboard-wrap { max-width: 1200px; }
+
+.welcome-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  margin-bottom: 24px;
+  color: #fff;
+}
+.welcome-title { font-size: 20px; font-weight: 700; margin: 0 0 4px; color: #fff; }
+.welcome-sub { font-size: 13px; color: rgba(255,255,255,0.75); margin: 0; }
+.welcome-date { font-size: 13px; color: rgba(255,255,255,0.7); text-align: right; white-space: nowrap; }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.qa-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.qa-btn i { font-size: 15px; color: var(--secondary); }
+.qa-btn:hover {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+  text-decoration: none;
+}
+.qa-btn:hover i { color: rgba(255,255,255,0.85); }

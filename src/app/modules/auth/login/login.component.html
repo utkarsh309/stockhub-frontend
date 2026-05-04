@@ -1,0 +1,226 @@
+<!-- ══════════════════════════════════════════════════════════
+     STOCKHUB LANDING PAGE  (replaces the old login screen)
+     ══════════════════════════════════════════════════════════ -->
+
+<!-- ── NAVBAR ─────────────────────────────────────────────── -->
+<nav class="lp-navbar">
+  <div class="lp-nav-inner">
+    <a class="lp-brand" href="#">
+      <div class="lp-brand-icon"><i class="bi bi-boxes"></i></div>
+      <span class="lp-brand-text">Stock<span class="lp-brand-accent">Hub</span></span>
+    </a>
+
+    <div class="lp-nav-links">
+      <a href="#hero"     class="lp-nav-link active">Home</a>
+      <a href="#features" class="lp-nav-link">Features</a>
+      <a href="#about"    class="lp-nav-link">About</a>
+      <a href="#contact"  class="lp-nav-link">Contact</a>
+    </div>
+
+    <button class="lp-btn-login" (click)="openLoginModal()">Login</button>
+  </div>
+</nav>
+
+<!-- ── HERO ───────────────────────────────────────────────── -->
+<section class="lp-hero" id="hero">
+  <div class="lp-hero-content">
+    <div class="lp-hero-text">
+      <h1 class="lp-hero-title">
+        Smart Stock Management<br>Made <span class="lp-hero-accent">Simple</span>
+      </h1>
+      <p class="lp-hero-subtitle">
+        StockHub helps you track inventory, manage warehouses,<br>
+        and optimize stock levels in real-time.
+      </p>
+      <div class="lp-hero-actions">
+        <button class="lp-btn-primary" (click)="openLoginModal()">Get Started</button>
+        <a href="#features" class="lp-btn-outline">Learn More</a>
+      </div>
+    </div>
+
+    <div class="lp-hero-mockup">
+      <div class="lp-laptop">
+        <div class="lp-laptop-screen">
+          <div class="lp-dash">
+            <div class="lp-dash-sidebar">
+              <div class="lp-dash-logo"><i class="bi bi-boxes"></i> StockHub</div>
+              <div class="lp-dash-nav-item active"><i class="bi bi-grid-1x2-fill"></i> Dashboard</div>
+              <div class="lp-dash-nav-item"><i class="bi bi-box-seam"></i> Products</div>
+              <div class="lp-dash-nav-item"><i class="bi bi-building"></i> Warehouse</div>
+              <div class="lp-dash-nav-item"><i class="bi bi-cart3"></i> Orders</div>
+              <div class="lp-dash-nav-item"><i class="bi bi-bar-chart"></i> Reports</div>
+              <div class="lp-dash-nav-item"><i class="bi bi-gear"></i> Settings</div>
+            </div>
+            <div class="lp-dash-main">
+              <div class="lp-dash-title">Dashboard</div>
+              <div class="lp-dash-kpis">
+                <div class="lp-dash-kpi">
+                  <div class="lp-dash-kpi-label">Total Products</div>
+                  <div class="lp-dash-kpi-val">1,240 <span class="lp-dash-icon primary"><i class="bi bi-box-seam"></i></span></div>
+                  <div class="lp-dash-kpi-trend pos">+12%</div>
+                </div>
+                <div class="lp-dash-kpi">
+                  <div class="lp-dash-kpi-label">Low Stock Items</div>
+                  <div class="lp-dash-kpi-val">32 <span class="lp-dash-icon warn"><i class="bi bi-exclamation-triangle"></i></span></div>
+                  <div class="lp-dash-kpi-trend pos">+5%</div>
+                </div>
+                <div class="lp-dash-kpi">
+                  <div class="lp-dash-kpi-label">Total Orders</div>
+                  <div class="lp-dash-kpi-val">320 <span class="lp-dash-icon teal"><i class="bi bi-cart3"></i></span></div>
+                  <div class="lp-dash-kpi-trend pos">+8%</div>
+                </div>
+                <div class="lp-dash-kpi">
+                  <div class="lp-dash-kpi-label">Warehouses</div>
+                  <div class="lp-dash-kpi-val">8 <span class="lp-dash-icon blue"><i class="bi bi-building"></i></span></div>
+                  <div class="lp-dash-kpi-trend neu">+0%</div>
+                </div>
+              </div>
+              <div class="lp-dash-bottom">
+                <div class="lp-dash-chart-wrap">
+                  <div class="lp-dash-chart-title">Stock Overview</div>
+                  <svg class="lp-chart-svg" viewBox="0 0 260 80" preserveAspectRatio="none">
+                    <polyline points="10,70 50,55 80,50 110,45 140,40 170,30 210,15 250,10"
+                      fill="none" stroke="#1a237e" stroke-width="2.5" stroke-linejoin="round"/>
+                    <polyline points="10,70 50,55 80,50 110,45 140,40 170,30 210,15 250,10 250,80 10,80"
+                      fill="rgba(26,35,126,0.08)" stroke="none"/>
+                    <circle cx="10"  cy="70" r="3" fill="#1a237e"/>
+                    <circle cx="50"  cy="55" r="3" fill="#1a237e"/>
+                    <circle cx="80"  cy="50" r="3" fill="#1a237e"/>
+                    <circle cx="110" cy="45" r="3" fill="#1a237e"/>
+                    <circle cx="140" cy="40" r="3" fill="#1a237e"/>
+                    <circle cx="170" cy="30" r="3" fill="#1a237e"/>
+                    <circle cx="210" cy="15" r="3" fill="#1a237e"/>
+                    <circle cx="250" cy="10" r="4" fill="#1a237e"/>
+                  </svg>
+                  <div class="lp-chart-labels">
+                    <span>Jan</span><span>Feb</span><span>Mar</span>
+                    <span>Apr</span><span>May</span><span>Jun</span><span>Jul</span>
+                  </div>
+                </div>
+                <div class="lp-dash-orders">
+                  <div class="lp-dash-orders-hdr">Recent Orders <span class="lp-view-all">View all</span></div>
+                  <div class="lp-dash-order-row"><span>Order #1024</span><span class="lp-badge comp">&#9679; Completed</span></div>
+                  <div class="lp-dash-order-row"><span>Order #1023</span><span class="lp-badge pend">&#9679; Pending</span></div>
+                  <div class="lp-dash-order-row"><span>Order #1022</span><span class="lp-badge comp">&#9679; Completed</span></div>
+                  <div class="lp-dash-order-row"><span>Order #1021</span><span class="lp-badge pend">&#9679; Pending</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="lp-laptop-base">
+          <div class="lp-laptop-stand"></div>
+          <div class="lp-laptop-foot"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── WHY STOCKHUB ────────────────────────────────────────── -->
+<section class="lp-features" id="features">
+  <h2 class="lp-section-title">Why Choose StockHub?</h2>
+  <div class="lp-section-line"></div>
+  <div class="lp-features-grid">
+    <div class="lp-feature-card">
+      <div class="lp-feature-icon blue-icon"><i class="bi bi-box-seam"></i></div>
+      <h3 class="lp-feature-title">Real-time Tracking</h3>
+      <p class="lp-feature-desc">Track your inventory in real-time across all warehouses.</p>
+    </div>
+    <div class="lp-feature-card">
+      <div class="lp-feature-icon green-icon"><i class="bi bi-bell"></i></div>
+      <h3 class="lp-feature-title">Low Stock Alerts</h3>
+      <p class="lp-feature-desc">Get notified automatically when stock is running low.</p>
+    </div>
+    <div class="lp-feature-card">
+      <div class="lp-feature-icon purple-icon"><i class="bi bi-bar-chart-fill"></i></div>
+      <h3 class="lp-feature-title">Reports &amp; Insights</h3>
+      <p class="lp-feature-desc">Make smarter decisions with powerful reports and analytics.</p>
+    </div>
+    <div class="lp-feature-card">
+      <div class="lp-feature-icon orange-icon"><i class="bi bi-shield-check"></i></div>
+      <h3 class="lp-feature-title">Secure &amp; Reliable</h3>
+      <p class="lp-feature-desc">Your data is safe with role-based access and secure systems.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ─────────────────────────────────────────────── -->
+<footer class="lp-footer" id="contact">
+  <div class="lp-footer-inner">
+    <div class="lp-footer-brand">
+      <div class="lp-brand-icon sm"><i class="bi bi-boxes"></i></div>
+      <span class="lp-brand-text">Stock<span class="lp-brand-accent">Hub</span></span>
+    </div>
+    <p class="lp-footer-copy">&copy; 2025 StockHub. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- ── LOGIN MODAL ────────────────────────────────────────── -->
+<div class="lp-modal-overlay" [class.open]="showModal" (click)="closeModalOnOverlay($event)">
+  <div class="lp-modal-box" #modalBox>
+    <button class="lp-modal-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
+
+    <div class="login-brand">
+      <div class="login-brand-icon"><i class="bi bi-boxes"></i></div>
+      <h2 class="login-brand-name">StockHub</h2>
+      <p class="login-brand-sub">Sign in to your account</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="alert alert-danger mb-3" *ngIf="errorMsg">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMsg }}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Email Address</label>
+        <div class="input-group-sh">
+          <i class="bi bi-envelope-fill input-icon"></i>
+          <input
+            type="email"
+            class="form-control"
+            [class.is-invalid]="f['email'].invalid && f['email'].touched"
+            formControlName="email"
+            placeholder="you@company.com"
+            autocomplete="email"
+          />
+        </div>
+        <div class="invalid-feedback d-block" *ngIf="f['email'].invalid && f['email'].touched">
+          Please enter a valid email address.
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label">Password</label>
+        <div class="input-group-sh">
+          <i class="bi bi-lock-fill input-icon"></i>
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            class="form-control"
+            [class.is-invalid]="f['password'].invalid && f['password'].touched"
+            formControlName="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+          />
+          <button type="button" class="toggle-pw" (click)="showPassword = !showPassword">
+            <i class="bi" [class.bi-eye-fill]="!showPassword" [class.bi-eye-slash-fill]="showPassword"></i>
+          </button>
+        </div>
+        <div class="invalid-feedback d-block" *ngIf="f['password'].invalid && f['password'].touched">
+          Password is required.
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100 login-btn" [disabled]="loading">
+        <span class="sh-spinner-sm" *ngIf="loading"></span>
+        <span *ngIf="!loading"><i class="bi bi-box-arrow-in-right me-2"></i>Sign In</span>
+        <span *ngIf="loading">Signing in...</span>
+      </button>
+    </form>
+
+    <p class="login-footer-note">
+      <i class="bi bi-shield-lock-fill me-1"></i>
+      Access is granted by your administrator only.
+    </p>
+  </div>
+</div>

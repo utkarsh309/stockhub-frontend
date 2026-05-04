@@ -1,0 +1,21 @@
+<nav class="navbar-top">
+  <div class="navbar-left">
+    <h1 class="page-title-nav">{{pageTitle}}</h1>
+  </div>
+  <div class="navbar-right">
+    <button class="nav-btn" routerLink="/alerts" title="Alerts">
+      <i class="bi bi-bell-fill"></i>
+      <span class="alert-dot" *ngIf="unreadCount > 0">{{unreadCount > 9 ? '9+' : unreadCount}}</span>
+    </button>
+    <div class="nav-user-info">
+      <div class="nav-user-avatar">{{userInitial}}</div>
+      <div class="nav-user-details">
+        <span class="nav-user-name">{{userName}}</span>
+        <span class="nav-role-badge">{{userRole}}</span>
+      </div>
+    </div>
+    <button class="nav-btn logout-btn" (click)="logout()" title="Logout">
+      <i class="bi bi-box-arrow-right"></i>
+    </button>
+  </div>
+</nav>

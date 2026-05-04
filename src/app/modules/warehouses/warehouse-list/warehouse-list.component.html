@@ -1,0 +1,64 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Warehouses</h2>
+    <p class="page-subtitle">Manage warehouse locations and capacity</p>
+  </div>
+  <a routerLink="/warehouses/new" class="btn btn-primary" *ngIf="isAdmin">
+    <i class="bi bi-plus-lg me-1"></i> Add Warehouse
+  </a>
+</div>
+
+<div class="sh-card">
+  <div class="text-center py-4" *ngIf="loading"><div class="sh-spinner mx-auto"></div></div>
+  <div class="alert alert-danger" *ngIf="errorMsg">{{errorMsg}}</div>
+  <div class="alert alert-success" *ngIf="successMsg">{{successMsg}}</div>
+
+  <div class="table-responsive" *ngIf="!loading">
+    <table class="sh-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Location</th>
+          <th>Address</th>
+          <th>Capacity</th>
+          <th>Phone</th>
+          <th>Status</th>
+          <th *ngIf="isAdmin">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let w of warehouses">
+          <td class="font-mono" style="font-size:12px;color:var(--text-muted)">{{w.warehouseId}}</td>
+          <td><strong>{{w.name}}</strong></td>
+          <td>{{w.location}}</td>
+          <td>{{w.address || '—'}}</td>
+          <td>{{w.capacity | number}}</td>
+          <td>{{w.phone || '—'}}</td>
+          <td>
+            <span class="badge" [class.badge-success]="w.isActive" [class.badge-grey]="!w.isActive">
+              <span class="status-dot" [class.active]="w.isActive" [class.inactive]="!w.isActive"></span>
+              {{w.isActive ? 'Active' : 'Inactive'}}
+            </span>
+          </td>
+          <td *ngIf="isAdmin">
+            <div class="d-flex gap-1">
+              <a [routerLink]="['/warehouses/edit', w.warehouseId]" class="btn btn-sm btn-outline-primary" title="Edit">
+                <i class="bi bi-pencil-fill"></i>
+              </a>
+              <button class="btn btn-sm btn-outline-danger" (click)="deactivate(w)" *ngIf="w.isActive" title="Deactivate">
+                <i class="bi bi-toggle-on"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="warehouses.length === 0">
+          <td [attr.colspan]="isAdmin ? 8 : 7" class="text-center text-muted py-4">
+            <i class="bi bi-building" style="font-size:24px;display:block;margin-bottom:8px"></i>
+            No warehouses found.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

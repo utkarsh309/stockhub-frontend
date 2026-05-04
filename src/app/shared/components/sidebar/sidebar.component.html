@@ -1,0 +1,92 @@
+<aside class="sidebar" [class.collapsed]="collapsed">
+  <div class="sidebar-brand">
+    <div class="brand-icon">
+      <i class="bi bi-boxes"></i>
+    </div>
+    <span class="brand-name">StockHub</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a routerLink="/dashboard" routerLinkActive="active" class="nav-item" title="Dashboard">
+      <i class="bi bi-grid-1x2-fill"></i>
+      <span>Dashboard</span>
+    </a>
+
+    <!-- ADMIN, MANAGER, STAFF see Products -->
+    <a *ngIf="hasRole('ADMIN','MANAGER','STAFF')"
+       routerLink="/products" routerLinkActive="active" class="nav-item" title="Products">
+      <i class="bi bi-box-seam-fill"></i>
+      <span>Products</span>
+    </a>
+
+    <!-- ADMIN, MANAGER, STAFF see Warehouses -->
+    <a *ngIf="hasRole('ADMIN','MANAGER','STAFF')"
+       routerLink="/warehouses" routerLinkActive="active" class="nav-item" title="Warehouses">
+      <i class="bi bi-building-fill"></i>
+      <span>Warehouses</span>
+    </a>
+
+    <!-- ADMIN, MANAGER, STAFF see Stock -->
+    <a *ngIf="hasRole('ADMIN','MANAGER','STAFF')"
+       routerLink="/stock" routerLinkActive="active" class="nav-item" title="Stock">
+      <i class="bi bi-clipboard2-data-fill"></i>
+      <span>Stock</span>
+    </a>
+
+    <!-- ADMIN, OFFICER see Suppliers -->
+    <a *ngIf="hasRole('ADMIN','OFFICER')"
+       routerLink="/suppliers" routerLinkActive="active" class="nav-item" title="Suppliers">
+      <i class="bi bi-truck-flatbed"></i>
+      <span>Suppliers</span>
+    </a>
+
+    <!-- All roles see Purchase Orders -->
+    <a routerLink="/purchase-orders" routerLinkActive="active" class="nav-item" title="Purchase Orders">
+      <i class="bi bi-cart-check-fill"></i>
+      <span>Purchase Orders</span>
+    </a>
+
+    <!-- ADMIN, MANAGER, STAFF see Movements -->
+    <a *ngIf="hasRole('ADMIN','MANAGER','STAFF')"
+       routerLink="/movements" routerLinkActive="active" class="nav-item" title="Movements">
+      <i class="bi bi-arrow-left-right"></i>
+      <span>Movements</span>
+    </a>
+
+    <!-- All roles see Alerts -->
+    <a routerLink="/alerts" routerLinkActive="active" class="nav-item" title="Alerts">
+      <i class="bi bi-bell-fill"></i>
+      <span>Alerts</span>
+      <span class="nav-badge" *ngIf="unreadCount > 0">{{unreadCount}}</span>
+    </a>
+
+    <!-- ADMIN, MANAGER see Reports -->
+    <a *ngIf="hasRole('ADMIN','MANAGER')"
+       routerLink="/reports" routerLinkActive="active" class="nav-item" title="Reports">
+      <i class="bi bi-bar-chart-line-fill"></i>
+      <span>Reports</span>
+    </a>
+
+    <div class="nav-divider" *ngIf="hasRole('ADMIN')"></div>
+
+    <!-- ADMIN only: User Management -->
+    <a *ngIf="hasRole('ADMIN')"
+       routerLink="/admin/users" routerLinkActive="active" class="nav-item" title="User Management">
+      <i class="bi bi-people-fill"></i>
+      <span>User Management</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-mini">
+      <div class="user-avatar">{{userInitial}}</div>
+      <div class="user-info">
+        <div class="user-name">{{userName}}</div>
+        <div class="user-role">{{userRole}}</div>
+      </div>
+    </div>
+    <button class="btn-logout" (click)="logout()" title="Logout">
+      <i class="bi bi-box-arrow-right"></i>
+    </button>
+  </div>
+</aside>

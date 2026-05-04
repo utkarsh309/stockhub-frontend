@@ -1,0 +1,148 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Purchase Order #{{po?.poId}}</h2>
+    <p class="page-subtitle">Order details and line items</p>
+  </div>
+  <a routerLink="/purchase-orders" class="btn btn-outline-primary">
+    <i class="bi bi-arrow-left me-1"></i> Back to POs
+  </a>
+</div>
+
+<div class="text-center py-5" *ngIf="loading"><div class="sh-spinner mx-auto"></div></div>
+<div class="alert alert-danger" *ngIf="errorMsg">{{errorMsg}}</div>
+<div class="alert alert-success" *ngIf="successMsg">{{successMsg}}</div>
+
+<div *ngIf="!loading && po">
+  <div class="row g-3">
+    <!-- PO Info -->
+    <div class="col-lg-8">
+      <div class="sh-card">
+        <div class="sh-card-header">
+          <h3 class="sh-card-title"><i class="bi bi-file-earmark-text-fill me-2" style="color:var(--secondary)"></i>Order Information</h3>
+          <span class="badge" [ngClass]="getStatusClass(po.status)" style="font-size:13px;padding:6px 12px">{{po.status}}</span>
+        </div>
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Supplier ID</span>
+            <span class="info-value font-mono">{{po.supplierId}}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Warehouse ID</span>
+            <span class="info-value font-mono">{{po.warehouseId}}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Expected Date</span>
+            <span class="info-value">{{po.expectedDate | date:'mediumDate'}}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Received Date</span>
+            <span class="info-value">{{po.receivedDate ? (po.receivedDate | date:'mediumDate') : '—'}}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Created By</span>
+            <span class="info-value font-mono">{{po.createdBy}}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Created At</span>
+            <span class="info-value">{{po.createdAt | date:'medium'}}</span>
+          </div>
+          <div class="info-item col-span-2" *ngIf="po.notes">
+            <span class="info-label">Notes</span>
+            <span class="info-value">{{po.notes}}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions Card -->
+    <div class="col-lg-4">
+      <div class="sh-card">
+        <div class="sh-card-header">
+          <h3 class="sh-card-title"><i class="bi bi-lightning-charge-fill me-2" style="color:var(--secondary)"></i>Actions</h3>
+        </div>
+        <div class="d-flex flex-column gap-2">
+          <button class="btn btn-outline-secondary" *ngIf="canCreate && po.status === 'DRAFT'" (click)="submit()">
+            <i class="bi bi-send-fill me-2"></i>Submit for Approval
+          </button>
+          <button class="btn btn-success" *ngIf="canApprove && po.status === 'PENDING'" (click)="approve()">
+            <i class="bi bi-check-circle-fill me-2"></i>Approve PO
+          </button>
+          <button class="btn btn-outline-danger" *ngIf="canApprove && po.status === 'PENDING'" (click)="reject()">
+            <i class="bi bi-x-circle-fill me-2"></i>Reject PO
+          </button>
+          <button class="btn btn-primary" *ngIf="canReceive && po.status === 'APPROVED'" (click)="receiveGoods()">
+            <i class="bi bi-box-arrow-in-down me-2"></i>Receive Goods
+          </button>
+          <button class="btn btn-outline-danger" *ngIf="canCreate && po.status !== 'RECEIVED' && po.status !== 'CANCELLED'" (click)="cancel()">
+            <i class="bi bi-slash-circle me-2"></i>Cancel PO
+          </button>
+          <p class="text-muted text-center" style="font-size:12px;margin:4px 0 0"
+            *ngIf="po.status === 'RECEIVED' || po.status === 'CANCELLED'">
+            No actions available for <strong>{{po.status}}</strong> orders.
+          </p>
+        </div>
+
+        <!-- Total -->
+        <div class="total-box mt-3">
+          <span style="font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px">Total Amount</span>
+          <div style="font-size:24px;font-weight:700;color:var(--primary)">₹{{po.totalAmount | number:'1.2-2'}}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Line Items -->
+    <div class="col-12">
+      <div class="sh-card">
+        <div class="sh-card-header">
+          <h3 class="sh-card-title"><i class="bi bi-list-ul me-2" style="color:var(--secondary)"></i>Line Items</h3>
+        </div>
+
+        <div class="table-responsive">
+          <table class="sh-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Product ID</th>
+                <th>Ordered Qty</th>
+                <th>Unit Cost</th>
+                <th>Total Cost</th>
+                <th>Received Qty</th>
+                <th *ngIf="canReceive && po.status === 'APPROVED'">Receive</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of po.lineItems; let i = index">
+                <td style="color:var(--text-muted);font-size:12px">{{i+1}}</td>
+                <td class="font-mono" style="color:var(--secondary)">{{item.productId}}</td>
+                <td>{{item.quantity}}</td>
+                <td>₹{{item.unitCost | number:'1.2-2'}}</td>
+                <td><strong>₹{{item.totalCost | number:'1.2-2'}}</strong></td>
+                <td>
+                  <span [style.color]="(item.receivedQty||0) >= item.quantity ? '#43a047' : '#fb8c00'">
+                    {{item.receivedQty || 0}}
+                  </span> / {{item.quantity}}
+                </td>
+                <td *ngIf="canReceive && po.status === 'APPROVED'">
+                  <div class="d-flex gap-1 align-items-center">
+                    <input type="number" class="form-control form-control-sm" style="width:80px"
+                      [(ngModel)]="receiveQty[i]" [max]="item.quantity" min="0" placeholder="0">
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="!po.lineItems || po.lineItems.length === 0">
+                <td colspan="7" class="text-center text-muted py-3">No line items.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-3" *ngIf="canReceive && po.status === 'APPROVED'">
+          <button class="btn btn-primary" (click)="receiveWithQty()" [disabled]="savingReceive">
+            <i class="bi bi-box-arrow-in-down me-1"></i>
+            {{savingReceive ? 'Processing...' : 'Confirm Goods Receipt'}}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,159 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Create Purchase Order</h2>
+    <p class="page-subtitle">Build a new PO with supplier, warehouse and line items</p>
+  </div>
+  <a routerLink="/purchase-orders" class="btn btn-outline-primary">
+    <i class="bi bi-arrow-left me-1"></i> Back
+  </a>
+</div>
+
+<div class="alert alert-danger" *ngIf="errorMsg">{{errorMsg}}</div>
+<div class="alert alert-success" *ngIf="successMsg">{{successMsg}}</div>
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+  <div class="row g-3">
+    <!-- PO Header -->
+    <div class="col-lg-8">
+      <div class="sh-card">
+        <div class="sh-card-header">
+          <h3 class="sh-card-title"><i class="bi bi-file-earmark-text-fill me-2" style="color:var(--secondary)"></i>Order Details</h3>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Supplier *</label>
+            <select class="form-select" formControlName="supplierId"
+              [class.is-invalid]="f['supplierId'].invalid && f['supplierId'].touched">
+              <option value="">Select supplier...</option>
+              <option *ngFor="let s of suppliers" [value]="s.supplierId">{{s.name}}</option>
+            </select>
+            <div class="invalid-feedback">Please select a supplier.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Warehouse *</label>
+            <select class="form-select" formControlName="warehouseId"
+              [class.is-invalid]="f['warehouseId'].invalid && f['warehouseId'].touched">
+              <option value="">Select warehouse...</option>
+              <option *ngFor="let w of warehouses" [value]="w.warehouseId">{{w.name}}</option>
+            </select>
+            <div class="invalid-feedback">Please select a warehouse.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Expected Delivery Date</label>
+            <input type="date" class="form-control" formControlName="expectedDate">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Notes</label>
+            <textarea class="form-control" formControlName="notes" rows="2" placeholder="Optional notes or instructions"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="col-lg-4">
+      <div class="sh-card summary-card">
+        <div class="sh-card-header">
+          <h3 class="sh-card-title"><i class="bi bi-receipt me-2" style="color:var(--secondary)"></i>Order Summary</h3>
+        </div>
+        <div class="summary-row">
+          <span>Line Items</span>
+          <strong>{{lineItems.length}}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Total Units</span>
+          <strong>{{totalUnits}}</strong>
+        </div>
+        <div class="summary-row total-row">
+          <span>Total Amount</span>
+          <strong style="color:var(--primary);font-size:18px">₹{{totalAmount | number:'1.2-2'}}</strong>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 mt-3" [disabled]="saving || lineItems.length === 0">
+          <i class="bi bi-check-lg me-1" *ngIf="!saving"></i>
+          {{saving ? 'Creating...' : 'Create Purchase Order'}}
+        </button>
+      </div>
+    </div>
+
+    <!-- Line Items -->
+    <div class="col-12">
+      <div class="sh-card">
+        <div class="sh-card-header">
+          <h3 class="sh-card-title"><i class="bi bi-list-ul me-2" style="color:var(--secondary)"></i>Line Items</h3>
+        </div>
+
+        <!-- Add item form -->
+        <div class="add-item-form" [formGroup]="lineItemForm">
+          <div class="row g-2 align-items-end">
+
+            <!-- ✅ Product dropdown instead of raw ID input -->
+            <div class="col-md-4">
+              <label class="form-label">Product *</label>
+              <select class="form-select" formControlName="productId" (change)="onProductSelect($event)"
+                [class.is-invalid]="lineItemForm.get('productId')?.invalid && lineItemForm.get('productId')?.touched">
+                <option [ngValue]="null">Select product...</option>
+                <option *ngFor="let p of products" [value]="p.productId">
+                  {{p.name}} ({{p.sku}})
+                </option>
+              </select>
+            </div>
+
+            <div class="col-md-2">
+              <label class="form-label">Quantity</label>
+              <input type="number" class="form-control" formControlName="quantity" placeholder="Qty" min="1">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Unit Cost (₹)</label>
+              <input type="number" class="form-control" formControlName="unitCost" placeholder="0.00" min="0" step="0.01">
+            </div>
+            <div class="col-md-3">
+              <button type="button" class="btn btn-success w-100" (click)="addLineItem()" [disabled]="lineItemForm.invalid">
+                <i class="bi bi-plus-lg me-1"></i> Add Item
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Items table -->
+        <div class="table-responsive mt-3" *ngIf="lineItems.length > 0">
+          <table class="sh-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Product</th>         <!-- ✅ was: Product ID -->
+                <th>SKU</th>             <!-- ✅ new -->
+                <th>Quantity</th>
+                <th>Unit Cost</th>
+                <th>Total Cost</th>
+                <th>Remove</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of lineItems; let i = index">
+                <td style="color:var(--text-muted);font-size:12px">{{i+1}}</td>
+                <!-- ✅ Show product name instead of raw ID -->
+                <td><strong>{{getProductLabel(item.productId).split('(')[0].trim()}}</strong></td>
+                <td class="font-mono" style="font-size:12px;color:var(--secondary)">
+                  {{getProductLabel(item.productId).match('\((.*)\)')?.[1] || item.productId}}
+                </td>
+                <td>{{item.quantity}}</td>
+                <td>₹{{item.unitCost | number:'1.2-2'}}</td>
+                <td><strong>₹{{(item.quantity * item.unitCost) | number:'1.2-2'}}</strong></td>
+                <td>
+                  <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeItem(i)">
+                    <i class="bi bi-trash3"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="text-center text-muted py-3" *ngIf="lineItems.length === 0" style="font-size:13px">
+          <i class="bi bi-cart-plus" style="font-size:22px;display:block;margin-bottom:6px"></i>
+          Add at least one line item to create a PO.
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

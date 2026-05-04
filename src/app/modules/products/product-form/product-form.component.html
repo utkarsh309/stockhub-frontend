@@ -1,0 +1,99 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">{{isEdit ? 'Edit Product' : 'Add Product'}}</h2>
+    <p class="page-subtitle">{{isEdit ? 'Update product details' : 'Create a new product in the catalogue'}}</p>
+  </div>
+  <a routerLink="/products" class="btn btn-outline-primary">
+    <i class="bi bi-arrow-left me-1"></i> Back to Products
+  </a>
+</div>
+
+<div class="sh-card" style="max-width:800px">
+  <div class="alert alert-danger" *ngIf="errorMsg">{{errorMsg}}</div>
+  <div class="alert alert-success" *ngIf="successMsg">{{successMsg}}</div>
+
+  <div class="text-center py-4" *ngIf="loading">
+    <div class="sh-spinner mx-auto"></div>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!loading" novalidate>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">SKU *</label>
+        <input type="text" class="form-control" formControlName="sku"
+          [class.is-invalid]="f['sku'].invalid && f['sku'].touched" placeholder="e.g. PROD-001">
+        <div class="invalid-feedback">SKU is required.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Product Name *</label>
+        <input type="text" class="form-control" formControlName="name"
+          [class.is-invalid]="f['name'].invalid && f['name'].touched" placeholder="Product name">
+        <div class="invalid-feedback">Name is required.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Category *</label>
+        <input type="text" class="form-control" formControlName="category"
+          [class.is-invalid]="f['category'].invalid && f['category'].touched" placeholder="e.g. Electronics">
+        <div class="invalid-feedback">Category is required.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Brand</label>
+        <input type="text" class="form-control" formControlName="brand" placeholder="e.g. Samsung">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Unit of Measure</label>
+        <select class="form-select" formControlName="unitOfMeasure">
+          <option value="">Select unit</option>
+          <option value="PCS">PCS (Pieces)</option>
+          <option value="KG">KG (Kilograms)</option>
+          <option value="LTR">LTR (Litres)</option>
+          <option value="MTR">MTR (Metres)</option>
+          <option value="BOX">BOX</option>
+          <option value="ROLL">ROLL</option>
+          <option value="SET">SET</option>
+        </select>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Description</label>
+        <textarea class="form-control" formControlName="description" rows="2" placeholder="Optional product description"></textarea>
+      </div>
+
+      <div class="col-12"><hr style="margin:4px 0;border-color:var(--border)"></div>
+      <div class="col-md-6">
+        <label class="form-label">Cost Price (₹) *</label>
+        <input type="number" class="form-control" formControlName="costPrice" min="0" step="0.01"
+          [class.is-invalid]="f['costPrice'].invalid && f['costPrice'].touched">
+        <div class="invalid-feedback">Valid cost price required.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Selling Price (₹) *</label>
+        <input type="number" class="form-control" formControlName="sellingPrice" min="0" step="0.01"
+          [class.is-invalid]="f['sellingPrice'].invalid && f['sellingPrice'].touched">
+        <div class="invalid-feedback">Valid selling price required.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Reorder Level *</label>
+        <input type="number" class="form-control" formControlName="reorderLevel" min="0"
+          [class.is-invalid]="f['reorderLevel'].invalid && f['reorderLevel'].touched"
+          placeholder="Min qty before alert">
+        <div class="invalid-feedback">Reorder level required.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Max Stock Level *</label>
+        <input type="number" class="form-control" formControlName="maxStockLevel" min="0"
+          [class.is-invalid]="f['maxStockLevel'].invalid && f['maxStockLevel'].touched"
+          placeholder="Max qty threshold">
+        <div class="invalid-feedback">Max stock level required.</div>
+      </div>
+
+      <div class="col-12 d-flex gap-2 mt-2">
+        <button type="submit" class="btn btn-primary" [disabled]="saving">
+          <span class="sh-spinner-sm" *ngIf="saving"></span>
+          <i class="bi bi-check-lg me-1" *ngIf="!saving"></i>
+          {{saving ? 'Saving...' : (isEdit ? 'Update Product' : 'Create Product')}}
+        </button>
+        <a routerLink="/products" class="btn btn-outline-primary">Cancel</a>
+      </div>
+    </div>
+  </form>
+</div>
